@@ -1,0 +1,9 @@
+[package]
+name = "pureime-cli"
+version = "0.1.0"
+edition = "2021"
+description = "PureIME 命令行试打工具"
+license = "MIT"
+
+[dependencies]
+ime-core = { path = "../ime-core" }

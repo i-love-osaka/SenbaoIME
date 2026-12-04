@@ -1,0 +1,8 @@
+[package]
+name = "dict-build"
+version = "0.1.0"
+edition = "2021"
+description = "PureIME 词库构建工具：把开放数据源编译成紧凑二进制词库 dict.bin"
+license = "MIT"
+
+[dependencies]

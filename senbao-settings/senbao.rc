@@ -1,0 +1,5 @@
+1 ICON "senbao.ico"
+
+/* 应用清单（资源 ID 1 = CREATEPROCESS_MANIFEST_RESOURCE_ID）：
+   通用控件 v6、PerMonitorV2 DPI 感知、Win10/11 supportedOS 都在这里声明 */
+1 RT_MANIFEST "senbao.manifest"

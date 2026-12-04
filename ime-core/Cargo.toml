@@ -1,0 +1,13 @@
+[package]
+name = "ime-core"
+version = "0.1.0"
+edition = "2021"
+description = "PureIME 引擎核心：五笔86 + 拼音 + 混打候选引擎（平台无关，纯标准库）"
+license = "MIT"
+
+# rlib 给 Rust 侧（CLI/测试）用；staticlib 给 macOS/Windows 外壳经 FFI 链接。
+[lib]
+name = "ime_core"
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]

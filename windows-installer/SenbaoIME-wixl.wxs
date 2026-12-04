@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 森宝输入法 MSI（wixl 构建）。
+     2026-12-02 用户两项决定：①设置入口放开始菜单快捷方式（2026-12-02 晚定名「配置森宝」，原名「设置森宝输入法」），
+     不要托盘常驻图标（托盘程序已撤，安装时顺带清理其自启项与进程）；
+     ②安装过程不许弹命令行窗口——故自定义动作全部用 JScript（在 msiexec
+     进程内运行、无窗口），PowerShell 也由脚本以隐藏窗口拉起；regsvr32 本身
+     是 GUI 程序且带 /s，不弹窗。wixl 注意：ExeCommand 必须配 Property 或
+     FileKey；同一动作在序列里只能出现一次（装/卸各用一个名）；序列号写死。 -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="森宝输入法" Language="2052" Codepage="936" Version="0.1.1.0"
+           Manufacturer="Mr.Ben" UpgradeCode="A9A45F9B-F89A-4D4C-A81B-C9047D5C4B55">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="已安装更高版本的森宝输入法。" />
+    <Media Id="1" Cabinet="data.cab" EmbedCab="yes" />
+
+    <Binary Id="SenbaoScripts" SourceFile="stage/senbao-actions.js" />
+    <Icon Id="SenbaoIco" SourceFile="stage/senbao.ico" />
+    <Property Id="ARPPRODUCTICON" Value="SenbaoIco" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" Name="Programs" />
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="SenbaoIME">
+          <Directory Id="ConvertDir" Name="convert" />
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="TipDll" Guid="*" Win64="yes">
+        <File Id="F_TipDll" Source="stage/senbao_tip.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="SettingsExe" Guid="*" Win64="yes">
+        <File Id="F_Settings" Source="stage/senbao-settings.exe" KeyPath="yes" />
+        <Shortcut Id="SettingsShortcut" Directory="ProgramMenuFolder"
+                  Name="配置森宝" Target="[INSTALLFOLDER]senbao-settings.exe"
+                  WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+      </Component>
+      <Component Id="DictBin" Guid="*" Win64="yes">
+        <File Id="F_Dict" Source="stage/dict.bin" KeyPath="yes" />
+      </Component>
+      <Component Id="LangScript" Guid="*" Win64="yes">
+        <File Id="F_LangPs1" Source="stage/langlist.ps1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ConvertDir">
+      <Component Id="S2t" Guid="*" Win64="yes">
+        <File Id="F_S2t" Source="stage/convert/s2t.tsv" KeyPath="yes" />
+      </Component>
+      <Component Id="T2s" Guid="*" Win64="yes">
+        <File Id="F_T2s" Source="stage/convert/t2s.tsv" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Main" Title="森宝输入法" Level="1">
+      <ComponentRef Id="TipDll" />
+      <ComponentRef Id="SettingsExe" />
+      <ComponentRef Id="DictBin" />
+      <ComponentRef Id="LangScript" />
+      <ComponentRef Id="S2t" />
+      <ComponentRef Id="T2s" />
+    </Feature>
+
+    <!-- regsvr32 路径（Set* 动作在 CostFinalize 后格式化写入属性） -->
+    <CustomAction Id="SetRegsvrPath" Property="REGSVR32" Value="[SystemFolder]regsvr32.exe" />
+    <!-- LangAdd/LangRemove 的 CustomActionData：同名属性把 ps1 路径传进延迟脚本 -->
+    <CustomAction Id="SetLangAddData" Property="LangAdd" Value="[INSTALLFOLDER]langlist.ps1" />
+    <CustomAction Id="SetLangRemoveData" Property="LangRemove" Value="[INSTALLFOLDER]langlist.ps1" />
+
+    <CustomAction Id="KillHosts" BinaryKey="SenbaoScripts" JScriptCall="killHosts"
+                  Execute="deferred" Return="ignore" />
+    <CustomAction Id="KillHostsU" BinaryKey="SenbaoScripts" JScriptCall="killHosts"
+                  Execute="deferred" Return="ignore" />
+    <CustomAction Id="CleanupTray" BinaryKey="SenbaoScripts" JScriptCall="cleanupTray"
+                  Execute="deferred" Return="ignore" Impersonate="yes" />
+    <CustomAction Id="CleanupTrayU" BinaryKey="SenbaoScripts" JScriptCall="cleanupTray"
+                  Execute="deferred" Return="ignore" Impersonate="yes" />
+    <CustomAction Id="RegisterTip" Property="REGSVR32"
+                  ExeCommand="/s &quot;[INSTALLFOLDER]senbao_tip.dll&quot;"
+                  Execute="deferred" Return="ignore" />
+    <CustomAction Id="UnregisterTip" Property="REGSVR32"
+                  ExeCommand="/s /u &quot;[INSTALLFOLDER]senbao_tip.dll&quot;"
+                  Execute="deferred" Return="ignore" />
+    <CustomAction Id="LangAdd" BinaryKey="SenbaoScripts" JScriptCall="langAdd"
+                  Execute="deferred" Return="ignore" Impersonate="yes" />
+    <CustomAction Id="LangRemove" BinaryKey="SenbaoScripts" JScriptCall="langRemove"
+                  Execute="deferred" Return="ignore" Impersonate="yes" />
+
+    <InstallExecuteSequence>
+      <Custom Action="SetRegsvrPath" Sequence="1002" />
+      <Custom Action="SetLangAddData" Sequence="1004" />
+      <Custom Action="SetLangRemoveData" Sequence="1005" />
+      <RemoveExistingProducts Sequence="1401" />
+      <Custom Action="KillHostsU" Sequence="3400">REMOVE~="ALL"</Custom>
+      <Custom Action="CleanupTrayU" Sequence="3401">REMOVE~="ALL"</Custom>
+      <Custom Action="LangRemove" Sequence="3450">REMOVE~="ALL"</Custom>
+      <Custom Action="UnregisterTip" Sequence="3480">REMOVE~="ALL"</Custom>
+      <Custom Action="KillHosts" Sequence="3900">NOT REMOVE</Custom>
+      <Custom Action="CleanupTray" Sequence="3901">NOT REMOVE</Custom>
+      <Custom Action="RegisterTip" Sequence="4001">NOT REMOVE</Custom>
+      <Custom Action="LangAdd" Sequence="4002">NOT REMOVE</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>
