@@ -205,7 +205,7 @@ fn http_get(url: &str) -> Option<Vec<u8>> {
     let path_w = wide(&rest[slash..]);
     unsafe {
         let session = WinHttpOpen(
-            PCWSTR(wide("SenbaoSettings/0.1.1").as_ptr()),
+            PCWSTR(wide("SenbaoSettings/0.1.2").as_ptr()),
             WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
             PCWSTR::null(),
             PCWSTR::null(),
@@ -822,7 +822,7 @@ impl App {
             ui.add_space(8.0);
             ui.label(RichText::new("森宝输入法").strong().size(16.0));
             ui.add_space(2.0);
-            ui.label(RichText::new("版本 0.1.1").color(p.muted));
+            ui.label(RichText::new("版本 0.1.2").color(p.muted));
         });
         ui.add_space(14.0);
         let version = self.dict_version.clone();

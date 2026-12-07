@@ -1,6 +1,6 @@
 [package]
 name = "senbao-tip"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "森宝输入法 Windows 外壳：TSF 文本服务（x64），复用 ime-core 引擎"
 license = "MIT"
