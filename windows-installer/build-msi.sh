@@ -1,5 +1,5 @@
 #!/bin/bash
-# 重建 SenbaoIME-0.1.2.msi：刷新 stage 里的产物后跑 wixl，再用 msibuild 回填中文。
+# 重建 SenbaoIME-0.1.3.msi：刷新 stage 里的产物后跑 wixl，再用 msibuild 回填中文。
 # 依赖：wixl + msibuild（apt 包 msitools）。WiX v5 在 Linux 上目录校验有 bug，不要用它建。
 # 中文回填的原因：构建机 locale 是纯 ASCII，wixl/libmsi 按 ASCII 转换字符串，
 # 中文在写入字符串池时被整条丢弃（ProductName 变空、列表显示 GUID）。
@@ -8,7 +8,7 @@
 set -e
 cd "$(dirname "$0")"
 REL=~/workspace/PureIME-src/target/x86_64-pc-windows-gnullvm/release
-MSI=~/workspace/SenbaoIME-Win/SenbaoIME-0.1.2.msi
+MSI=~/workspace/SenbaoIME-Win/SenbaoIME-0.1.3.msi
 cp "$REL/senbao_tip.dll" "$REL/senbao-settings.exe" stage/
 cp ~/workspace/SenbaoIME-Win/dict.bin stage/
 cp ~/workspace/SenbaoIME-Win/convert/*.tsv stage/convert/

@@ -1,6 +1,6 @@
 [package]
 name = "senbao-settings"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 description = "森宝输入法 Windows 设置窗口（egui 自绘，Gopeed 式侧栏卡片布局）"
 license = "MIT"

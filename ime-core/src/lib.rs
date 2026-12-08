@@ -502,6 +502,14 @@ impl Engine {
                 }
             }
         }
+        // 纯拼音模式下候选窗不显示五笔码（2026-12-08 用户定）：切到纯拼音
+        // 就是不想看五笔编码。判据用引擎持久模式——临时拼音（；进入）不改
+        // 持久模式，仍照常显示，不受影响。外壳对空码本就不绘制，无需改动。
+        if self.mode == InputMode::PinyinOnly {
+            for cand in &mut out {
+                cand.wubi_code.clear();
+            }
+        }
         out
     }
 
